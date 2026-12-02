@@ -27,7 +27,7 @@
   } catch(e) { document.documentElement.className += ' locked'; }
 })();
 </script>
-<title>精选名单 · v193_v113</title>
+<title>精选名单 · v194_v114</title>
 <!-- ★ 用户 14：手机端中文字体兜底（有些安卓机无中文字体 → 方块）。
      在线版加载思源黑体/Noto Sans SC；断网或加载失败时自动回退系统字体。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1085,6 +1085,16 @@
   border-radius:5px;color:#c0392b;cursor:pointer;margin-right:10px;background:none;
   border:1px solid transparent;vertical-align:middle;transition:.12s}
  .infobar .ibblk:hover{background:#fdecea;border-color:#f3c9c4}
+ /* ★★★ v194（用戶 2026-12-03）：「那個黑名單按鈕好像失效了」
+    → 根因：可點區域只有 19×19 px，手機上手指根本點不準（Apple/Google 建議 ≥44px）。
+      視覺保持 19px 不變，用 ::after 把觸摸熱區擴到 44×44；桌面端不受影響。
+      再加 :active 按下反饋，讓「點到了」有可見回應。 */
+ .infobar .ibblk{position:relative}
+ .infobar .ibblk:active{background:#f8d7d3;border-color:#e9bdb7}
+ @media (pointer:coarse){
+   .infobar .ibblk::after{content:"";position:absolute;left:50%;top:50%;
+     width:44px;height:44px;transform:translate(-50%,-50%);border-radius:50%}
+ }
  .infobar .ibhit{display:inline-flex;align-items:baseline;gap:3px;margin-right:11px;color:#b5451f}
  .infobar .ibhit .bk{font-size:11px;color:#c07a5e}
  .infobar .ibhit .bv{font-weight:700;font-size:13px}
@@ -2151,8 +2161,8 @@
     <span class="countline" style="margin:0"><b id="cntInline">—</b> 人</span>
     <!-- ★ 2026-10-08（用户）：收藏入口移到页面顶端的 Tab（见 .tabbar） -->
     <!-- ★ v122：数据新鲜度放这里（tabbar 塞不下，手机会把三个 Tab 挤出去） -->
-    <span class="freshTag" id="freshTag" data-at="2026-12-03T00:50:53"><i></i><span id="freshTxt">数据 —</span></span>
-    <span class="verTag">v193_v113</span>
+    <span class="freshTag" id="freshTag" data-at="2026-12-03T03:33:53"><i></i><span id="freshTxt">数据 —</span></span>
+    <span class="verTag">v194_v114</span>
   </div>
   <!-- ★★ v45（用户）：「添加search功能(可以search名字/電話/地址),添加在價格bar之上」 -->
   <div class="qsearch">
