@@ -27,7 +27,7 @@
   } catch(e) { document.documentElement.className += ' locked'; }
 })();
 </script>
-<title>精选名单 · v203_v123</title>
+<title>精选名单 · v204_v124</title>
 <!-- ★ 用户 14：手机端中文字体兜底（有些安卓机无中文字体 → 方块）。
      在线版加载思源黑体/Noto Sans SC；断网或加载失败时自动回退系统字体。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -2161,8 +2161,8 @@
     <span class="countline" style="margin:0"><b id="cntInline">—</b> 人</span>
     <!-- ★ 2026-10-08（用户）：收藏入口移到页面顶端的 Tab（见 .tabbar） -->
     <!-- ★ v122：数据新鲜度放这里（tabbar 塞不下，手机会把三个 Tab 挤出去） -->
-    <span class="freshTag" id="freshTag" data-at="2026-12-11T19:10:00"><i></i><span id="freshTxt">数据 —</span></span>
-    <span class="verTag">v203_v123</span>
+    <span class="freshTag" id="freshTag" data-at="2026-12-11T19:18:38"><i></i><span id="freshTxt">数据 —</span></span>
+    <span class="verTag">v204_v124</span>
   </div>
   <!-- ★★ v45（用户）：「添加search功能(可以search名字/電話/地址),添加在價格bar之上」 -->
   <div class="qsearch">
@@ -8816,14 +8816,25 @@ function togDist(){
   const a = document.getElementById('distArrow');
   if(a) a.textContent = e.classList.contains('collapsed') ? '▼' : '▲';
 }
-const RT_NUM = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+// ★★★ v204（用戶 2026-12-11 19:09）：「Google 地图那边是用 ABCD 去显示的，你这边是用 12345 的。
+//   我想你对应一下，跟他一样吧」
+//   → 站號由「①②③…」改成 Google 地圖的字母制：
+//     A = 出發地，B/C/D… = 第 1/2/3 站，跟手機上 Google 地圖那些圓圈字母一一對應，
+//     看一眼就知道「面板上的 C」就是「地圖上的 C」。
+const RT_NUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function _rtSym(k){
+  k = Number(k);
+  if(!(k >= 0)) return '';
+  if(k < 26) return RT_NUM[k];
+  return RT_NUM[Math.floor(k / 26) - 1] + RT_NUM[k % 26];   // 26→AA, 27→AB …
+}
 // ★★★ v171（用戶 2026-11-18 截圖）：「在 Googlemap 的路線規劃上 看不到 B」
 //   同一座樓／同一串地址的幾條廣告，Google 只會畫一個標記（重複 waypoint 被合併）。
-//   → 站號沿用主點的字母，後面加「*」：面板 ②* 就對應地圖上那個唯一的 B，不會再以為丢了。
-//   i 是 1-based（① 固定是出發地）；o.dupOf 是 0-based 的 order 索引，故 +1。
+//   → 站號沿用主點的字母，後面加「*」：面板 B* 就對應地圖上那個唯一的 B，不會再以為丢了。
+//   i 是 1-based（A 固定是出發地）；o.dupOf 是 0-based 的 order 索引，故 +1。
 function _rtStNum(o, i){
   const k = (o && o.dupOf != null) ? (o.dupOf + 1) : i;
-  return (RT_NUM[k] || (k + 1)) + ((o && o.dupOf != null) ? '*' : '');
+  return _rtSym(k) + ((o && o.dupOf != null) ? '*' : '');
 }
 // ★ v49：在某站的出口里，挑离目标点最近的那一个
 function _nearestExit(quan, pt, avoidRef){
@@ -9323,7 +9334,7 @@ function _rtPanelHtml(rt, cands, kind){
     const _ovrOn = !!rt.startOvr;
     h += '<div class="rt-l rt-o rt-start" data-k="' + kind + '" onclick="_rtStartPickOpen(this)"'
       + ' title="點一下改出發地（自動／我的位置／指定站），改完會重新計算整條路線">'
-      + '<b class="rt-n">①</b>'
+      + '<b class="rt-n">A</b>'
       // ★ v190：自訂地址時 rt-nm 放「自訂地點」，完整地址交給 rt-ad（那裡可以兩行不截斷）
       + '<span class="rt-nm">' + esc2(rt.startAt ? '自訂地點' : (rt.start || '地鐵站')) + '</span>'
       + '<span class="rt-ad">' + esc2(rt.startAt ? (rt.start || '') : '出發地') + '</span>'
@@ -9691,7 +9702,7 @@ function _routeRepaint(){
     const wk = card.querySelector('.walktag span');
     if(!wk) return;
     if(n !== undefined){
-      wk.innerHTML = '走路 <b class="wtn">' + (RT_NUM[n + 1] || (n + 2)) + '</b>';
+      wk.innerHTML = '走路 <b class="wtn">' + _rtSym(n + 1) + '</b>';
       wk.parentNode.title = lab + '路線第 ' + (n + 2) + ' 站 · 由我的位置步行到這裡（Google 地圖）';
       wk.parentNode.classList.add('onroute');
     } else {
@@ -9819,7 +9830,7 @@ function _tripRowsHtml(t, ti){
       + '<span class="ft-fm">' + esc2(meta) + '</span>'
       + (ad ? '<span class="ft-fa">📍 ' + esc2(ad) + '</span>' : '')
       + '</span>'
-      + '<b class="ft-fs">' + (RT_NUM[i] || (i + 1)) + '</b>'
+      + '<b class="ft-fs">' + _rtSym(i) + '</b>'
       + '<span class="ft-fx" onclick="event.stopPropagation();_tripRowDel(this)"'
       + ' title="從這個行程裡移出（廣告還在收藏裡）">移出</span></div>';
   });
@@ -10157,7 +10168,7 @@ function paintFavPage(){
         let _n = _rtIdx[String(r.id)], _lab = '常規';
         if(_n === undefined){ _n = _rtIdxE[String(r.id)]; _lab = '精華'; }
         if(_n !== undefined){
-          _wk.innerHTML = '走路 <b class="wtn">' + (RT_NUM[_n + 1] || (_n + 2)) + '</b>';
+          _wk.innerHTML = '走路 <b class="wtn">' + _rtSym(_n + 1) + '</b>';
           _wk.parentNode.title = _lab + '路線第 ' + (_n + 2) + ' 站 · 由我的位置步行到這裡（Google 地圖）';
           _wk.parentNode.classList.add('onroute');
         } else {
