@@ -27,7 +27,7 @@
   } catch(e) { document.documentElement.className += ' locked'; }
 })();
 </script>
-<title>精选名单 · v202_v122</title>
+<title>精选名单 · v203_v123</title>
 <!-- ★ 用户 14：手机端中文字体兜底（有些安卓机无中文字体 → 方块）。
      在线版加载思源黑体/Noto Sans SC；断网或加载失败时自动回退系统字体。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -2161,8 +2161,8 @@
     <span class="countline" style="margin:0"><b id="cntInline">—</b> 人</span>
     <!-- ★ 2026-10-08（用户）：收藏入口移到页面顶端的 Tab（见 .tabbar） -->
     <!-- ★ v122：数据新鲜度放这里（tabbar 塞不下，手机会把三个 Tab 挤出去） -->
-    <span class="freshTag" id="freshTag" data-at="2026-12-11T17:41:29"><i></i><span id="freshTxt">数据 —</span></span>
-    <span class="verTag">v202_v122</span>
+    <span class="freshTag" id="freshTag" data-at="2026-12-11T19:10:00"><i></i><span id="freshTxt">数据 —</span></span>
+    <span class="verTag">v203_v123</span>
   </div>
   <!-- ★★ v45（用户）：「添加search功能(可以search名字/電話/地址),添加在價格bar之上」 -->
   <div class="qsearch">
@@ -9036,15 +9036,39 @@ function _planRoute(items, kind){
   // ★★★ v104：只有地址（沒有座標）的點接在最後，不參與距離計算，但**照樣進路線**
   noGeo.forEach(r => { order.push({ r: r, d: null }); });
   const stName = _stName0;
-  let total = 0, prev = startPt;
+  // ★★★ v203：無座標的條目，若與某條**同棟**（洗淨地址前 14 字相同）的廣告有座標，
+  //   直接借用那棟樓的座標 —— 同一個門牌就是同一棟，比拿地鐵站當代理準得多。
+  const _addrKeyJS = (r) => String(r.addr || '').replace(/\s/g, '').replace(/[（(][^)）]*[)）]/g, '').slice(0, 14);
+  if(!window.__addrGeo){
+    const _m = {};
+    DATA.forEach(r => {
+      if(r.la == null || r.ln == null) return;
+      const k = _addrKeyJS(r);
+      if(k && _m[k] == null) _m[k] = [r.la, r.ln];
+    });
+    window.__addrGeo = _m;
+  }
+  const _addrGeo = window.__addrGeo;
+  let total = 0, prev = startPt, _prevNoGeo = false;
   order.forEach(o => {
     if(o.r.la == null || o.r.ln == null) {
       // ★★★ v125：以前這裡直接 return（不計距離），於是「1 條只有地址」的那段完全不算，
       //   總里程少 40%。現在改用**該區地鐵站座標**當代理點，把這一段估進去（行上標「≈」）。
-      const _q = (o.r.quan && MTR[o.r.quan]) ? [MTR[o.r.quan][0], MTR[o.r.quan][1]] : prev;
-      o.d = _mtrDist(prev, _q); o.approx = true; total += o.d; prev = _q; return;
+      // ★★★ v203（用戶 2026-12-11 19:06 截圖）：「圈住的地方有異常」
+      //   根因：連續多條無座標的，代理點都是**同一個**地鐵站座標，彼此距離算成 0，
+      //   fmt(0) 又是「同址」→ 明明在福華街／元州街／北河街三條不同的街，
+      //   卻全部標成「≈同址」，看起來像同一座樓。
+      //   → ① 先借同棟樓的座標；② 借不到才用站點代理，且只有緊接在有座標點之後的
+      //     第一條才估 ≈；③ 其餘連續無座標的退回「地址」，不編假距離、不冒充同址。
+      const _ak = _addrKeyJS(o.r);
+      const _ag = _ak ? _addrGeo[_ak] : null;
+      if(_ag){ o.d = _mtrDist(prev, _ag); o.approx = true; total += o.d; prev = _ag; _prevNoGeo = false; return; }
+      if(_prevNoGeo){ o.d = null; o.approx = false; return; }
+      const _q = (o.r.quan && MTR[o.r.quan]) ? [MTR[o.r.quan][0], MTR[o.r.quan][1]] : null;
+      if(!_q){ o.d = null; o.approx = false; return; }
+      o.d = _mtrDist(prev, _q); o.approx = true; total += o.d; prev = _q; _prevNoGeo = true; return;
     }
-    o.d = _mtrDist(prev, [o.r.la, o.r.ln]); total += o.d; prev = [o.r.la, o.r.ln];
+    o.d = _mtrDist(prev, [o.r.la, o.r.ln]); total += o.d; prev = [o.r.la, o.r.ln]; _prevNoGeo = false;
   });
   const ret = _mtrDist(prev, endPt);          // 回程：最后一家 → 回程出口
   const _idx = {};                          // ★ v50：id → 排第几（面板每处都要用）
