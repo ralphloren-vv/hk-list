@@ -27,7 +27,7 @@
   } catch(e) { document.documentElement.className += ' locked'; }
 })();
 </script>
-<title>精选名单 · v209_v129</title>
+<title>精选名单 · v211_v131</title>
 <!-- ★ 用户 14：手机端中文字体兜底（有些安卓机无中文字体 → 方块）。
      在线版加载思源黑体/Noto Sans SC；断网或加载失败时自动回退系统字体。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -938,9 +938,33 @@
  .randblk:empty{display:none}
  /* ★★★ v180（用戶 2026-11-29）：「在『隨機』那裏加論壇上比較熱門的人選、
    屁股大的、可以肛交的，都列出來」→ 隨機推薦下方新增「口碑精選」三頁籤區塊。 */
- .hotblk{margin:14px 0 4px}
+ /* ★★★ v210（用戶 2026-12-17）：「把『口碑精選』放在我圈住的地方，高度跟『無圖』那裏差不多大就可以了」
+    → 原本排在隨機推薦下方、把整頁撐長的三頁籤區塊收起來，改成頂欄一顆跟「無圖／小圖／大圖」同高的
+      膠囊按鈕（手機＝第二行左側、桌面＝頂欄右側、直排在三檔左邊）；點一下才彈出浮層，預設完全不佔位。
+      浮層內容仍由 renderHotBlock() 渲染（三頁籤 + 卡片），每次打開都會重繪一次（拉黑後即時生效）。 */
+ .tabbar .hotbtn{display:inline-flex;align-items:center;align-self:center;flex:0 0 auto;
+  font-family:inherit;font-size:13px;font-weight:800;letter-spacing:.3px;line-height:1.45;
+  padding:4px 10px;border-radius:9px;border:1.5px solid #b9c8d8;background:#fff;color:#455565;
+  cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+ .tabbar .hotbtn:hover{background:#eaf2fc;color:#2f6fb5}
+ .tabbar .hotbtn.on{background:#2f6fb5;border-color:#2f6fb5;color:#fff}
+ /* 地圖 Tab 第二行已有三顆地圖鍵，這顆不擠進來 */
+ body.tab-map .tabbar .hotbtn{display:none}
+ .hotmask{position:fixed;inset:0;background:rgba(15,30,50,.28);z-index:90;display:none}
+ .hotmask.on{display:block}
  .hotblk:empty{display:none}
+ .hotblk{display:none;position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(var(--tbh,62px) + 8px);width:min(600px,calc(100vw - 16px));
+  max-height:min(74vh,760px);overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:#fff;border-radius:14px;box-shadow:0 12px 40px rgba(15,35,60,.28);
+  padding:10px 12px 14px;margin:0;z-index:95}
+ .hotblk.on{display:block}
+ .hot-x{margin-left:4px;flex:0 0 auto;width:26px;height:26px;border-radius:50%;border:1px solid #d9e4ef;
+  display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#7b8a99;
+  cursor:pointer;background:#fff}
+ .hot-x:hover{background:#eef5fb;color:#1f4e79}
  .hot-hd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:0 0 8px;padding-left:2px}
+ .hotblk .hot-hd{position:sticky;top:-10px;z-index:3;background:#fff;padding:10px 0 8px;margin:-10px 0 8px}
  .hot-hd b{font-size:13.5px;font-weight:800;color:#1f4e79}
  .hot-hd .hot-sub{font-weight:500;color:#94a0ac;font-size:11.5px}
  .hot-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
@@ -1906,7 +1930,10 @@
      三颗 Tab 各占三分之一（flex-basis 0），开关**换到第二行靠右**——
      硬挤在一行会把「♡ 我的收藏」和开关一起挤出屏幕（390px 实测溢出 15px、360px 溢出 45px）。 */
   .tabbar{flex-wrap:wrap}
-  .tabbar .tbtools{order:9;margin:0 8px 4px auto;gap:5px}
+  .tabbar .tbtools{order:9;margin:0 8px 4px 8px;gap:5px;flex:1 1 auto}
+  /* ★ v210：口碑精選膠囊在第二行最左，三檔開關仍靠右；地圖 Tab 沒有這顆 → 恢復靠右的原樣 */
+  .tabbar .hotbtn{font-size:12px;padding:2px 9px;letter-spacing:0;margin-right:auto}
+  body.tab-map .tabbar .tbtools{margin:0 8px 4px auto;flex:0 0 auto}
   .tabbar .tbmap{font-size:11px;padding:2px 8px}
   /* ★ v141：新鮮度標籤回到「候選名單」標題行右側（手機也顯示），頂欄第二行只剩三檔開關 */
   .szsw b{font-size:12px;padding:2px 9px;letter-spacing:0;line-height:1.4}
@@ -2129,6 +2156,10 @@
        → v139 放到這條頂欄第二行的那顆**撤回**，統一回到「候選名單」標題行右側（#freshTag），
          手機也不再隱藏它。頂欄第二行留給三檔開關一顆。 -->
   <span class="tbtools">
+    <!-- ★★★ v210（用戶 2026-12-17）：口碑精選收成一顆與「無圖」同高的膠囊，放在頂欄這一行；
+         點一下才彈出浮層（見 #hotBlk），預設不佔任何版面。 -->
+    <button class="hotbtn" id="hotBtn" onclick="event.stopPropagation();toggleHot()"
+            title="口碑精選：論壇實戰報告｜大籮｜可走後門（點一下展開）">口碑精選</button>
     <!-- ★★★ v142（用戶 2026-11-12）：「格 xxx m、我的位置 能否移動到無圖小圖大圖那一行」
          → 原本長在地圖頁頂欄的兩顆搬到這裡，與三檔同一行（手機也在同一行、同樣靠右）。
            只在「地圖」Tab 顯示（body.tab-map），其他 Tab 不佔位。
@@ -2145,6 +2176,9 @@
           title="配圖顯示方式：無圖 / 小圖 / 大圖（全部廣告一起變）"><b data-sz="n">無圖</b><b data-sz="s">小圖</b><b data-sz="b">大圖</b></span>
   </span>
 </div>
+<!-- ★★★ v210（用戶 2026-12-17）：「把口碑精選放在我圈住的地方」→ 浮層（點頂欄那顆膠囊才出現） -->
+<div id="hotMask" class="hotmask" onclick="closeHot()"></div>
+<div id="hotBlk" class="hotblk" onclick="event.stopPropagation()"></div>
 <main>
 <!-- ======= Tab 1：新增名单（原有全部筛选与结果） ======= -->
 <div class="tabpane on" id="paneList">
@@ -2161,8 +2195,8 @@
     <span class="countline" style="margin:0"><b id="cntInline">—</b> 人</span>
     <!-- ★ 2026-10-08（用户）：收藏入口移到页面顶端的 Tab（见 .tabbar） -->
     <!-- ★ v122：数据新鲜度放这里（tabbar 塞不下，手机会把三个 Tab 挤出去） -->
-    <span class="freshTag" id="freshTag" data-at="2026-12-17T00:12:55"><i></i><span id="freshTxt">数据 —</span></span>
-    <span class="verTag">v209_v129</span>
+    <span class="freshTag" id="freshTag" data-at="2026-12-17T21:38:43"><i></i><span id="freshTxt">数据 —</span></span>
+    <span class="verTag">v211_v131</span>
   </div>
   <!-- ★★ v45（用户）：「添加search功能(可以search名字/電話/地址),添加在價格bar之上」 -->
   <div class="qsearch">
@@ -2377,9 +2411,7 @@
          → 随机推荐从「一、筛选条件」搬到这里：KPI 四个数下面、正式列表上面。
            卡片样式与一般广告完全一致（简介/服务项目在前 → 广告图片 → 评论）。 -->
     <div id="randBlk" class="randblk"></div>
-    <!-- ★★★ v180（用戶 2026-11-29）：口碑精選 —— 緊貼隨機推薦下方，
-         三頁籤：大籮（本站臀圍）／可走後門（本站服務）／論壇熱門（winning11 指壓小報告）。 -->
-    <div id="hotBlk" class="hotblk"></div>
+    <!-- ★ v210：口碑精選已搬成頂欄膠囊（#hotBlk 浮層），此處不再佔位 -->
     <!-- ★★★ v147：已暫停抓取地區的提示條（只在用戶明確勾選暫停地區時出現） -->
     <div id="zNotice" class="znotice" style="display:none"></div>
     <div class="rlist" id="rlist"></div>
@@ -5984,9 +6016,25 @@ function renderHotBlock(tab, more){
     + '<span class="hot-tab' + (_hotTab === 'ass' ? ' on' : '') + '" onclick="renderHotBlock(&quot;ass&quot;)">🍑 大籮</span>'
     + '<span class="hot-tab' + (_hotTab === 'anal' ? ' on' : '') + '" onclick="renderHotBlock(&quot;anal&quot;)">🚪 可走後門</span>'
     + '<span class="hot-tab' + (_hotTab === 'forum' ? ' on' : '') + '" onclick="renderHotBlock(&quot;forum&quot;)">🔥 論壇熱門</span>'
-    + '</span></div>' + body;
+    + '</span><span class="hot-x" onclick="closeHot()" title="收起">✕</span></div>' + body;
   // ★ v182：forum 頁籤現在也有站內卡片（帶圖）→ 必須重跑懶加載，否則圖全空
   try { runLazyLoad(); } catch(e) {}
+}
+// ★★★ v210（用戶 2026-12-17）：頂欄膠囊「口碑精選」→ 點一下展開 / 收起浮層
+function toggleHot(){
+  var b = document.getElementById('hotBlk');
+  if(!b) return;
+  if(b.classList.contains('on')){ closeHot(); return; }
+  try { renderHotBlock(); } catch(e) {}      // 每次打開重繪：黑名單 / 收藏 / 下架即時生效
+  b.classList.add('on');
+  var m = document.getElementById('hotMask'); if(m) m.classList.add('on');
+  var t = document.getElementById('hotBtn');  if(t) t.classList.add('on');
+  b.scrollTop = 0;
+}
+function closeHot(){
+  var b = document.getElementById('hotBlk'); if(b) b.classList.remove('on');
+  var m = document.getElementById('hotMask'); if(m) m.classList.remove('on');
+  var t = document.getElementById('hotBtn'); if(t) t.classList.remove('on');
 }
 function renderRandBlock(reshuffle){
   const box = document.getElementById('randBlk');
@@ -7637,6 +7685,8 @@ function _paintMapTools(d){
 function switchTab(t, fromPop){
   const isFav = (t === 'fav');
   const isMap = (t === 'map');
+  // ★ v210：切換 Tab 時收起口碑精選浮層（它掛在 body 層，不屬任何 pane）
+  try { closeHot(); } catch(e) {}
   // ★★★ v84（用户 2026-11-04）：「下面的返回按了還是沒反應，希望用導航的返回就能回到之前的頁面」
   //   → 每次切 Tab 往历史栈压一条 tab 状态；按手机/浏览器返回时 popstate 读到上一条的 tab，
   //     直接切回那个 Tab（不弹「确定要退出吗」），等于页面内返回。
