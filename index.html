@@ -27,7 +27,7 @@
   } catch(e) { document.documentElement.className += ' locked'; }
 })();
 </script>
-<title>精选名单 · v225_v145</title>
+<title>精选名单 · v226_v146</title>
 <!-- ★ 用户 14：手机端中文字体兜底（有些安卓机无中文字体 → 方块）。
      在线版加载思源黑体/Noto Sans SC；断网或加载失败时自动回退系统字体。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -2242,8 +2242,8 @@
     <span class="countline" style="margin:0"><b id="cntInline">—</b> 人</span>
     <!-- ★ 2026-10-08（用户）：收藏入口移到页面顶端的 Tab（见 .tabbar） -->
     <!-- ★ v122：数据新鲜度放这里（tabbar 塞不下，手机会把三个 Tab 挤出去） -->
-    <span class="freshTag" id="freshTag" data-at="2026-12-31T17:43:11"><i></i><span id="freshTxt">数据 —</span></span>
-    <span class="verTag">v225_v145</span>
+    <span class="freshTag" id="freshTag" data-at="2026-12-31T17:52:54"><i></i><span id="freshTxt">数据 —</span></span>
+    <span class="verTag">v226_v146</span>
   </div>
   <!-- ★★ v45（用户）：「添加search功能(可以search名字/電話/地址),添加在價格bar之上」 -->
   <div class="qsearch">
@@ -2743,6 +2743,20 @@ function w11Paint(){
   body.innerHTML = list.map(w11Card).join('') || '<div class="w11note">暫無資料</div>';
 }
 function w11Pick(i){ _w11Sel = i; w11Paint(); window.scrollTo({top: 0, behavior: 'auto'}); }
+// ★ v222：名單另外每 2 小時由 cron 抓一次寫入站上 w11.json（不用重建整個頁面）→ 進頁時取最新
+let _w11Fetched = false;
+function w11Fetch(){
+  if(_w11Fetched) return;
+  _w11Fetched = true;
+  try {
+    fetch('w11.json?x=' + Date.now()).then(r => r.ok ? r.json() : null).then(j => {
+      if(j && j.shops && j.shops.length && (!W11.updated || String(j.updated) > String(W11.updated))){
+        W11.shops = j.shops; W11.updated = j.updated; W11.date = j.date;
+        w11Paint();
+      }
+    }).catch(function(){});
+  } catch(e) {}
+}
 try { w11Paint(); } catch(e) {}
 // ★★ 2026-10-19（用户）：「爲什麼我的收藏還是 16 個呢？明明沒有資料」
 //   根因：收藏是**跨版本持久化**的（localStorage / sessionStorage / URL hash / 云端并集），
@@ -7820,7 +7834,7 @@ function switchTab(t, fromPop){
     } catch(e) {}
   }
   if(isFav) paintFavPage(); else if(!isMap && !isW11) updateCalcBtn();
-  if(isW11){ try { w11Paint(); } catch(e) {} }
+  if(isW11){ try { w11Paint(); w11Fetch(); } catch(e) {} }
   try { _syncTabH(); } catch(e) {}   // v222：w11 隱藏 tbtools 後頂欄高度會變
   // ★ v50：底部那顆「確定」只在收藏页出现
   try {
