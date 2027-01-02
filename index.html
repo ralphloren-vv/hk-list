@@ -27,7 +27,7 @@
   } catch(e) { document.documentElement.className += ' locked'; }
 })();
 </script>
-<title>精选名单 · v229_v149</title>
+<title>精选名单 · v230_v150</title>
 <!-- ★ 用户 14：手机端中文字体兜底（有些安卓机无中文字体 → 方块）。
      在线版加载思源黑体/Noto Sans SC；断网或加载失败时自动回退系统字体。 -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1005,6 +1005,9 @@
  .w11note{font-size:11.5px;color:#8a9aab;padding:8px 2px 0;line-height:1.7}
  @media (max-width:520px){
   .w11head b{font-size:15px}
+  /* v229：手機上標題與「我的收藏」同在第一行，更新時間另起一行 */
+  .w11head #w11Upd{order:3;flex-basis:100%}
+  .w11head .w11favtop{order:2}
   .w11g .nm{font-size:14px}
  }
  .hotmask{display:none!important}
@@ -2259,8 +2262,8 @@
     <span class="countline" style="margin:0"><b id="cntInline">—</b> 人</span>
     <!-- ★ 2026-10-08（用户）：收藏入口移到页面顶端的 Tab（见 .tabbar） -->
     <!-- ★ v122：数据新鲜度放这里（tabbar 塞不下，手机会把三个 Tab 挤出去） -->
-    <span class="freshTag" id="freshTag" data-at="2027-01-02T14:58:29"><i></i><span id="freshTxt">数据 —</span></span>
-    <span class="verTag">v229_v149</span>
+    <span class="freshTag" id="freshTag" data-at="2027-01-02T15:00:17"><i></i><span id="freshTxt">数据 —</span></span>
+    <span class="verTag">v230_v150</span>
   </div>
   <!-- ★★ v45（用户）：「添加search功能(可以search名字/電話/地址),添加在價格bar之上」 -->
   <div class="qsearch">
@@ -2742,7 +2745,7 @@ function w11FavToggle(k){
 function w11FavView(){ _w11FavOn = !_w11FavOn; if(_w11FavOn) _w11Sel = 'all'; w11Paint(); window.scrollTo({top: 0, behavior: 'auto'}); }
 function w11Card(s){
   const g = s.girls || [], nm = s.names || [];
-  const date = (s.post_time || '').slice(0, 10);
+  const date = (s.post_time || '').split(' ')[0];
   let h = '<div class="w11shop"><div class="w11sh"><b>' + esc2(s.name) + '</b>'
         + '<span class="n">' + (g.length + nm.length) + ' 位</span>'
         + '<span class="t">' + esc2((s.post_time || '').slice(5)) + ' 更新</span>'
@@ -2768,7 +2771,7 @@ function w11Card(s){
 }
 function w11FavCard(f){
   let h = '<div class="w11shop"><div class="w11sh"><b>' + esc2(f.shop || '') + '</b>'
-        + '<span class="t">' + esc2((f.date || '') + ' 名單') + '</span>'
+        + '<span class="t">名單 ' + esc2(f.date || '') + '</span>'
         + '<button class="w11favtop on" style="margin-left:6px;padding:2px 8px;font-size:11.5px" data-k="' + esc2(f.k) + '" onclick="w11FavToggle(this.dataset.k)">♥ 取消</button></div>';
   h += '<div class="w11g"><div class="g1"><span class="nm">' + esc2(f.name || '') + '</span>';
   if(f.h) h += '<span class="bd">' + esc2(f.h) + 'cm</span>';
